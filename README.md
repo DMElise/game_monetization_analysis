@@ -8,17 +8,16 @@
 
 ### О проекте
 Исследовательский и ad hoc-анализ внутриигровой монетизации в RPG-игре (база данных **PostgreSQL**, среда **DBeaver**). 
-**Цель исследования:** оценить долю платящих пользователей, проанализировать распределение сумм внутриигровых покупок (валюта «райские лепестки»), выявить аномалии и определить, как игровые характеристики (раса персонажа) влияют на покупательскую активность и средний чек.
+**Цель исследования:** оценить долю платящих пользователей, проанализировать распределение сумм покупок внутриигровой валюты («райские лепестки»), выявить транзакционные аномалии и определить влияние расы персонажа на покупательскую активность и средний чек.
 
 ### Стек и приёмы SQL
-* **СУБД и инструменты:** `PostgreSQL`, `DBeaver`
-* **Использованные конструкции:** табличные выражения (`CTE / WITH`), многотабличные соединения (`LEFT JOIN`, `CROSS JOIN`, `USING`), оконные функции (`SUM(...) OVER ()`), статистические функции (`PERCENTILE_CONT`, `STDDEV`), подзапросы и фильтрация аномалий.
+`PostgreSQL`, `DBeaver`, табличные выражения (`CTE / WITH`), многотабличные соединения (`LEFT JOIN`, `CROSS JOIN`, `USING`), оконные функции (`SUM(...) OVER ()`), статистические функции (`PERCENTILE_CONT`, `STDDEV`), подзапросы и фильтрация аномалий.
 
-### Решённые задачи
-1. **Анализ платящей аудитории:** расчёт общей доли платящих игроков (`payer = 1`) и конверсии в платящего в разрезе игровых рас.
-2. **Аудит транзакций и аномалий:** расчёт ключевых статистик по сумме покупок (сумма, среднее, медиана, стандартное отклонение), выявление доли аномальных нулевых транзакций (`amount = 0`).
-3. **Анализ внутриигрового ассортимента:** рейтинг популярных эпических предметов по объёму покупок, доле в общих продажах и охвату платящей аудитории (с использованием оконных функций).
-4. **Ad hoc-исследование по сегментам (расам):** комплексный расчёт продуктовых метрик для каждой расы — конверсия в покупку, среднее число покупок на игрока (`APC`), средний чек (`AOV`) и средние расходы на платящего игрока (`ARPPU`).
+### Ключевые результаты исследования
+* **Доля платящей аудитории:** среди всех зарегистрированных пользователей доля платящих (`payer = 1`) составляет **`17,7%`** (а среди совершивших хотя бы одну ненулевую транзакцию — около **`62%`**) и практически не зависит от расы персонажа (`17–19%` во всех группах).
+* **Статистика транзакций и аномалии:** проанализировано **`1 307 678` покупок** на общую сумму **`686 615 040`** у.е. Выявлена сильная правосторонняя асимметрия («киты»): среднее значение (`525,69`) в 7 раз выше медианы (`74,86`) при стандартном отклонении `2 517` и максимуме `486 625`. Обнаружено **`907` нулевых покупок** (`0,07%` от всех транзакций).
+* **Топ эпических предметов:** абсолютный лидер продаж — **`Book of Legends`** (**`76,87%`** всех продаж, покупают **`88%`** игроков), на втором месте — **`Bag of Holding`** (**`20,81%`** продаж, **`86%`** игроков). Остальные предметы формируют менее `3%` оборота.
+* **Ad hoc-анализ по расам персонажей:** самая массовая раса — `Human`, самая малочисленная — `Demon`. Наибольшую частоту покупок на игрока демонстрируют `Human` и `Angel`, а максимальный средний чек (`AOV`) и общие траты на игрока (`ARPPU`) зафиксированы у расы **`Northman`**.
 
 ---
 
@@ -26,14 +25,13 @@
 
 ### Overview
 Exploratory and ad-hoc SQL analysis of in-game monetization in an RPG title (**PostgreSQL**, **DBeaver**). 
-**Objective:** evaluate the share of paying users, analyze the distribution of in-game currency purchases, detect transactional anomalies, and examine how character attributes (race) affect purchasing behavior, order frequency, and `ARPPU`.
+**Objective:** evaluate the paying user share, analyze the distribution of in-game currency purchases, detect transactional anomalies, and assess how character race impacts purchasing frequency and `ARPPU`.
 
 ### Tech Stack & SQL Techniques
-* **Database & Tools:** `PostgreSQL`, `DBeaver`
-* **SQL Features Used:** Common Table Expressions (`CTE / WITH`), multi-table joins (`LEFT JOIN`, `CROSS JOIN`, `USING`), window functions (`SUM(...) OVER ()`), statistical aggregates (`PERCENTILE_CONT`, `STDDEV`), subqueries, and anomaly filtering.
+`PostgreSQL`, `DBeaver`, Common Table Expressions (`CTE / WITH`), multi-table joins (`LEFT JOIN`, `CROSS JOIN`, `USING`), window functions (`SUM(...) OVER ()`), statistical aggregates (`PERCENTILE_CONT`, `STDDEV`), subqueries, and anomaly filtering.
 
-### Key Tasks Covered
-1. **Payer Base Analysis:** calculated overall payer share (`payer = 1`) and conversion rates across character races.
-2. **Transaction & Anomaly Audit:** computed summary statistics for purchase amounts (total revenue, mean, median, standard deviation) and identified zero-amount anomalies (`amount = 0`).
-3. **In-Game Item Performance:** ranked epic items by purchase volume, share of total transactions, and payer reach using window functions.
-4. **Ad-Hoc Race Segmentation:** evaluated key monetization metrics per race — buyer conversion rate, average purchases per player (`APC`), average order value (`AOV`), and `ARPPU`.
+### Key Findings
+* **Paying User Share:** **`17.7%`** of all registered players are marked as paying users (`payer = 1`), and roughly **`62%`** made at least one non-zero purchase — remaining consistent across all character races (`17–19%`).
+* **Transaction Distribution & Anomalies:** analyzed **`1,307,678` purchases** totaling **`686,615,040`** in-game currency units. The distribution is heavily right-skewed due to high-spending "whales": mean (`525.69`) is 7x higher than the median (`74.86`), with `STDDEV = 2,517` and `max = 486,625`. Identified **`907` zero-amount anomalies** (`0.07%` of transactions).
+* **Top Epic Items:** sales are heavily concentrated in two items — **`Book of Legends`** (**`76.87%`** of all sales, purchased by **`88%`** of buyers) and **`Bag of Holding`** (**`20.81%`** of sales, **`86%`** of buyers).
+* **Ad-Hoc Race Segmentation:** `Human` is the largest race by player count and order frequency per user, while **`Northman`** players generate the highest average order value (`AOV`) and total spend per player (`ARPPU`).
